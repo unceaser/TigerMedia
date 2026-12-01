@@ -115,11 +115,22 @@ class MainActivity : AppCompatActivity() {
                 object : android.content.BroadcastReceiver() {
                     override fun onReceive(context: android.content.Context, intent: Intent) {
                         Player.debugHwdec = intent.getStringExtra("hwdec")
+                        Player.debugNoProxy = intent.getBooleanExtra("noproxy", false)
                         Player.debugOptions = intent.getStringExtra("options").orEmpty()
                             .split(';').filter { '=' in it }.map { it.substringBefore('=') to it.substringAfter('=') }
                     }
                 },
                 android.content.IntentFilter("com.tplayer.app.DEBUG_ENGINE"),
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+            )
+            androidx.core.content.ContextCompat.registerReceiver(
+                this,
+                object : android.content.BroadcastReceiver() {
+                    override fun onReceive(context: android.content.Context, intent: Intent) {
+                        Player.seekTo(intent.getFloatExtra("seconds", 0f).toDouble())
+                    }
+                },
+                android.content.IntentFilter("com.tplayer.app.DEBUG_SEEK"),
                 androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
             )
         }

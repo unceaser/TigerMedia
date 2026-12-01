@@ -90,7 +90,7 @@ object Player : MPVLib.EventObserver {
     private var fileLoaded = false
     private var surfaceAttached = false
     private var pendingLoad: String? = null
-    private const val BROWSER_AGENT =
+    const val BROWSER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36"
 
     private var backgrounded = false
@@ -165,7 +165,9 @@ object Player : MPVLib.EventObserver {
             // ffmpeg's own "reconnect" options are deliberately not used: with segmented
             // streams they add seconds of waiting after every segment.
             "network-timeout" to "20",
-            "cache-pause-wait" to "2",
+            // One second of buffer is enough to resume: network files come through the parallel
+            // proxy, which fills the buffer faster than it plays.
+            "cache-pause-wait" to "1",
         )
         // Certificate bundle shipped with yt-dlp's Python (available after its first start).
         val certs = File(app.noBackupFilesDir, "youtubedl-android/packages/python/usr/etc/tls/cert.pem")
@@ -266,6 +268,7 @@ object Player : MPVLib.EventObserver {
     /** Debug builds: the test script can force a decoder mode (null = normal choice) and extra options. */
     var debugHwdec: String? = null
     var debugOptions: List<Pair<String, String>> = emptyList()
+    var debugNoProxy = false
 
     fun applyHwdec() {
         mpv?.setPropertyString("hwdec", hwdecValue())
@@ -587,6 +590,20 @@ object Player : MPVLib.EventObserver {
             pendingLoad = target
             pendingHeaders = headers
             return
+        }
+        // Plain network files (not HLS/DASH playlists, not joined streams) go through the
+        // local proxy, which downloads them over several connections at once.
+        var target = target
+        var headers = headers
+        val path = target.substringBefore('?').lowercase()
+        if (!debugNoProxy && (target.startsWith("http://") || target.startsWith("https://")) && !target.startsWith("http://127.0.0.1") &&
+            !path.endsWith(".m3u8") && !path.endsWith(".mpd") && !path.endsWith(".m3u")
+        ) {
+            runCatching { RangeProxy.wrap(target, headers) }.getOrNull()?.let {
+                Diag.log(app, "player: reading through the parallel proxy")
+                target = it
+                headers = emptyList()
+            }
         }
         currentTarget = target
         currentHeaders = headers

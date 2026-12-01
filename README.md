@@ -1,6 +1,6 @@
 # TPlayer
 
-A modern audio and video player for Windows and Android, written in Rust and Kotlin. Developed by Y. Pylypchuk.
+A modern audio and video player for Windows, written in Rust. Developed by Y. Pylypchuk.
 
 - **Engine:** [mpv](https://mpv.io) (FFmpeg inside) — plays practically every audio/video format:
   MP4, MKV, AVI, MOV, WebM, WMV, FLV, TS, MP3, FLAC, WAV, AAC, M4A, OGG, Opus, WMA and more.

@@ -190,8 +190,15 @@ object Streams {
                 }
             }
         } ?: (1080 to 60)
-        Log.i(TAG, "hardware decoding limit: ${limit.first}p at ${limit.second} fps")
-        limit
+        // No point decoding more lines than the screen has: a 1080-pixel-wide phone shows 1440p
+        // no sharper than 1080p, but has to decode almost twice as much (which is what makes
+        // fast playback stutter). TVs get their own panel size here too.
+        val metrics = android.content.res.Resources.getSystem().displayMetrics
+        val screen = minOf(metrics.widthPixels, metrics.heightPixels)
+        val screenStep = listOf(720, 1080, 1440, 2160).firstOrNull { it >= screen * 0.95 } ?: 2160
+        val result = minOf(limit.first, screenStep) to limit.second
+        Log.i(TAG, "quality limit: ${result.first}p (decoder ${limit.first}p at ${limit.second} fps, screen $screen px)")
+        result
     }
 
     // HLS (m3u8) formats first: YouTube answers "403 Forbidden" for most plain https formats.

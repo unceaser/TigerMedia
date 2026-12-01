@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -12,8 +12,8 @@ android {
         applicationId = "com.tplayer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.3.3"
+        versionCode = 10
+        versionName = "0.4.1"
     }
 
     // One APK per CPU architecture keeps downloads small; "universal" runs everywhere.
@@ -65,3 +65,5 @@ dependencies {
     implementation("dev.jdtech.mpv:libmpv:1.0.0")
     implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
 }
+
+
