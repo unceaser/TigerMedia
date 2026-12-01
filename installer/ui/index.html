@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TPlayer Setup</title>
+<style>
+  :root {
+    --accent: #1faa4f; --accent-strong: #1a9945;
+    --bg: #f5f5f7; --bg-2: #e9e9ee; --text: #1d1d1f; --text-2: #6e6e73;
+    --line: rgba(0, 0, 0, 0.1); --field: #ffffff; --control: rgba(0, 0, 0, 0.06); --control-hover: rgba(0, 0, 0, 0.1);
+    --font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #2bbf5b; --accent-strong: #35cc66;
+      --bg: #1c1c1e; --bg-2: #101012; --text: #f5f5f7; --text-2: #98989f;
+      --line: rgba(255, 255, 255, 0.12); --field: rgba(255, 255, 255, 0.07);
+      --control: rgba(255, 255, 255, 0.1); --control-hover: rgba(255, 255, 255, 0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--text);
+    font: 13px/1.4 var(--font); -webkit-font-smoothing: antialiased; user-select: none; cursor: default;
+    background:
+      radial-gradient(520px 300px at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+      linear-gradient(var(--bg), var(--bg-2));
+  }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+
+  #titlebar { position: fixed; inset: 0 0 auto 0; height: 36px; display: flex; justify-content: flex-end; }
+  #titlebar button { width: 46px; height: 100%; display: grid; place-items: center; transition: background 0.12s var(--ease); }
+  #titlebar svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
+  #titlebar button:hover { background: var(--control-hover); }
+  #titlebar button.close:hover { background: #c42b1c; color: #fff; }
+
+  main { height: 100%; display: flex; flex-direction: column; padding: 44px 36px 22px; }
+  .hero { text-align: center; }
+  .hero img { width: 76px; height: 76px; filter: drop-shadow(0 10px 18px rgba(18, 161, 80, 0.35)); }
+  .hero h1 { margin: 12px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .hero p { margin: 0; color: var(--text-2); }
+
+  .panel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .field-label { margin: 0 0 6px; font-weight: 500; }
+  .path { display: flex; gap: 8px; }
+  .path input {
+    flex: 1; min-width: 0; height: 30px; padding: 0 10px; border: 0; border-radius: 8px;
+    background: var(--field); color: var(--text); font: inherit;
+    box-shadow: inset 0 0 0 0.5px var(--line), 0 1px 1.5px rgba(0, 0, 0, 0.08);
+  }
+  .btn {
+    height: 30px; padding: 0 16px; border-radius: 8px; background: var(--control); font-weight: 500;
+    box-shadow: inset 0 0 0 0.5px var(--line); transition: background 0.15s var(--ease), transform 0.1s var(--ease);
+  }
+  .btn:hover { background: var(--control-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { min-width: 120px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+  .btn.primary:hover { background: var(--accent-strong); }
+
+  .options { margin-top: 16px; display: grid; gap: 2px; }
+  .option { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 38px; }
+  .option + .option { border-top: 0.5px solid var(--line); }
+  .switch { position: relative; width: 42px; height: 25px; flex: none; }
+  .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+  .switch span { position: absolute; inset: 0; border-radius: 13px; background: var(--control-hover); transition: background 0.2s var(--ease); }
+  .switch span::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); transition: transform 0.2s var(--ease);
+  }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::after { transform: translateX(17px); }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .foot small { color: var(--text-2); font-size: 11.5px; }
+  .foot .actions { display: flex; gap: 8px; }
+
+  .progress { height: 6px; border-radius: 3px; background: var(--control); overflow: hidden; }
+  .progress div { height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width 0.15s linear; }
+  .status { margin: 0 0 10px; display: flex; justify-content: space-between; font-weight: 500; }
+  .status span:last-child { color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  .done { text-align: center; }
+  .done .check {
+    width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; animation: pop 0.3s var(--ease);
+  }
+  .done .check svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .done h2 { margin: 0 0 6px; font-size: 16px; }
+  .done p { margin: 0 auto; max-width: 420px; color: var(--text-2); }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+  .error { margin: 10px 0 0; color: #ff453a; font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <header id="titlebar" data-tauri-drag-region>
+    <button id="win-min"><svg viewBox="0 0 12 12"><path d="M1.5 6.5h9"/></svg></button>
+    <button id="win-close" class="close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+  </header>
+
+  <main>
+    <div class="hero">
+      <img src="logo.svg" alt="" draggable="false">
+      <h1>TPlayer</h1>
+      <p id="subtitle"></p>
+    </div>
+
+    <section class="panel" id="step-setup">
+      <p class="field-label" data-i18n="location"></p>
+      <div class="path">
+        <input type="text" id="dir" readonly spellcheck="false">
+        <button class="btn" id="browse" data-i18n="browse"></button>
+      </div>
+      <div class="options">
+        <label class="option"><span data-i18n="optAssociate"></span><span class="switch"><input type="checkbox" id="opt-associate" checked><span></span></span></label>
+        <label class="option"><span data-i18n="optDesktop"></span><span class="switch"><input type="checkbox" id="opt-desktop" checked><span></span></span></label>
+      </div>
+      <p class="error" id="error" hidden></p>
+    </section>
+
+    <section class="panel" id="step-progress" hidden>
+      <p class="status"><span data-i18n="installing"></span><span id="percent">0%</span></p>
+      <div class="progress"><div id="bar"></div></div>
+    </section>
+
+    <section class="panel done" id="step-done" hidden>
+      <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg></div>
+      <h2 data-i18n="doneTitle"></h2>
+      <p data-i18n="doneHint"></p>
+    </section>
+
+    <div class="foot">
+      <small>Developed by Y. Pylypchuk</small>
+      <div class="actions">
+        <button class="btn primary" id="install" data-i18n="install"></button>
+        <button class="btn" id="finish" data-i18n="close" hidden></button>
+        <button class="btn primary" id="launch" data-i18n="launch" hidden></button>
+      </div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+  const I18N = {
+    en: {
+      subtitle: "Audio and video player · version {v}",
+      location: "Install location", browse: "Browse…",
+      optAssociate: "Show TPlayer in “Open with” for media files",
+      optDesktop: "Create a desktop shortcut",
+      install: "Install", update: "Update", installing: "Installing…",
+      doneTitle: "TPlayer is installed",
+      doneHint: "To make it your default player, right-click a media file, choose “Open with” → “Choose another app”, pick TPlayer and press “Always”.",
+      launch: "Launch TPlayer", close: "Close", failed: "Installation failed: ",
+    },
+    uk: {
+      subtitle: "Аудіо- та відеоплеєр · версія {v}",
+      location: "Папка встановлення", browse: "Огляд…",
+      optAssociate: "Показувати TPlayer у «Відкрити за допомогою» для медіафайлів",
+      optDesktop: "Створити ярлик на робочому столі",
+      install: "Встановити", update: "Оновити", installing: "Встановлення…",
+      doneTitle: "TPlayer встановлено",
+      doneHint: "Щоб зробити його типовим плеєром, клацніть правою кнопкою на медіафайлі, виберіть «Відкрити за допомогою» → «Вибрати іншу програму», оберіть TPlayer і натисніть «Завжди».",
+      launch: "Запустити TPlayer", close: "Закрити", failed: "Не вдалося встановити: ",
+    },
+    de: {
+      subtitle: "Audio- und Videoplayer · Version {v}",
+      location: "Installationsordner", browse: "Durchsuchen …",
+      optAssociate: "TPlayer bei Mediendateien unter „Öffnen mit“ anzeigen",
+      optDesktop: "Desktopverknüpfung erstellen",
+      install: "Installieren", update: "Aktualisieren", installing: "Installation läuft …",
+      doneTitle: "TPlayer wurde installiert",
+      doneHint: "Um TPlayer als Standardplayer festzulegen, klicke mit der rechten Maustaste auf eine Mediendatei, wähle „Öffnen mit“ → „Andere App auswählen“, dann TPlayer und „Immer“.",
+      launch: "TPlayer starten", close: "Schließen", failed: "Installation fehlgeschlagen: ",
+    },
+    es: {
+      subtitle: "Reproductor de audio y vídeo · versión {v}",
+      location: "Carpeta de instalación", browse: "Examinar…",
+      optAssociate: "Mostrar TPlayer en «Abrir con» para archivos multimedia",
+      optDesktop: "Crear un acceso directo en el escritorio",
+      install: "Instalar", update: "Actualizar", installing: "Instalando…",
+      doneTitle: "TPlayer se ha instalado",
+      doneHint: "Para convertirlo en tu reproductor predeterminado, haz clic derecho en un archivo multimedia, elige «Abrir con» → «Elegir otra aplicación», selecciona TPlayer y pulsa «Siempre».",
+      launch: "Abrir TPlayer", close: "Cerrar", failed: "Error de instalación: ",
+    },
+    it: {
+      subtitle: "Lettore audio e video · versione {v}",
+      location: "Cartella di installazione", browse: "Sfoglia…",
+      optAssociate: "Mostra TPlayer in «Apri con» per i file multimediali",
+      optDesktop: "Crea un collegamento sul desktop",
+      install: "Installa", update: "Aggiorna", installing: "Installazione in corso…",
+      doneTitle: "TPlayer è stato installato",
+      doneHint: "Per renderlo il lettore predefinito, fai clic destro su un file multimediale, scegli «Apri con» → «Scegli un'altra app», seleziona TPlayer e premi «Sempre».",
+      launch: "Avvia TPlayer", close: "Chiudi", failed: "Installazione non riuscita: ",
+    },
+  };
+
+  const lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+  const strings = I18N[lang] || I18N.en;
+  const t = (key) => strings[key] ?? I18N.en[key] ?? key;
+  document.documentElement.lang = I18N[lang] ? lang : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+
+  const $ = (id) => document.getElementById(id);
+  const tauri = window.__TAURI__;
+  const invoke = tauri ? tauri.core.invoke : async () => null;
+  const appWindow = tauri ? tauri.window.getCurrentWindow() : null;
+
+  const show = (step) => ["setup", "progress", "done"].forEach((s) => ($(`step-${s}`).hidden = s !== step));
+
+  $("win-close").addEventListener("click", () => appWindow && appWindow.close());
+  $("win-min").addEventListener("click", () => appWindow && appWindow.minimize());
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  $("browse").addEventListener("click", async () => {
+    const dir = await invoke("pick_dir");
+    if (dir) $("dir").value = dir;
+  });
+
+  $("install").addEventListener("click", async () => {
+    $("error").hidden = true;
+    $("install").hidden = true;
+    $("win-close").disabled = true;
+    show("progress");
+    try {
+      await invoke("install", {
+        dir: $("dir").value,
+        desktop: $("opt-desktop").checked,
+        associate: $("opt-associate").checked,
+      });
+      $("bar").style.width = "100%";
+      $("percent").textContent = "100%";
+      show("done");
+      $("finish").hidden = false;
+      $("launch").hidden = false;
+    } catch (err) {
+      show("setup");
+      $("install").hidden = false;
+      $("error").textContent = t("failed") + err;
+      $("error").hidden = false;
+    }
+    $("win-close").disabled = false;
+  });
+
+  $("finish").addEventListener("click", () => appWindow && appWindow.close());
+  $("launch").addEventListener("click", () => invoke("launch", { dir: $("dir").value }));
+
+  (async () => {
+    if (tauri) {
+      await tauri.event.listen("progress", (e) => {
+        $("bar").style.width = `${e.payload}%`;
+        $("percent").textContent = `${e.payload}%`;
+      });
+    }
+    const info = (await invoke("defaults")) || { dir: "", version: "", upgrade: false };
+    $("dir").value = info.dir;
+    $("subtitle").textContent = t("subtitle").replace("{v}", info.version);
+    if (info.upgrade) $("install").textContent = t("update");
+  })();
+})();
+</script>
+</body>
+</html>

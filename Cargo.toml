@@ -1,0 +1,43 @@
+[package]
+name = "tplayer"
+version = "0.2.0"
+description = "TPlayer - audio and video player. Developed by Y. Pylypchuk"
+authors = ["Y. Pylypchuk"]
+edition = "2021"
+
+[[bin]]
+name = "TPlayer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# "custom-protocol" embeds the UI into the binary, so a plain `cargo build` works without the Tauri CLI.
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde ={ version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["net", "io-util", "sync", "time", "rt"] }
+
+[workspace]
+members = ["installer"]
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_Shell",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

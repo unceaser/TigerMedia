@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TPlayer",
+  "version": "0.2.0",
+  "identifier": "com.tplayer.app",
+  "build": {
+    "frontendDist": "./ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "TPlayer",
+        "width": 1120,
+        "height": 700,
+        "minWidth": 480,
+        "minHeight": 320,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": true,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico"],
+    "publisher": "Y. Pylypchuk",
+    "copyright": "Developed by Y. Pylypchuk",
+    "shortDescription": "TPlayer - audio and video player. Developed by Y. Pylypchuk"
+  }
+}
