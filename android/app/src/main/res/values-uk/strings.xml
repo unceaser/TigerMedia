@@ -88,4 +88,19 @@
     <string name="brightness">Яскравість</string>
     <string name="player_settings">Налаштування плеєра</string>
     <string name="notification_channel">Відтворення</string>
+    <string name="comments">Коментарі</string>
+    <string name="chat">Чат</string>
+    <string name="comments_loading">Завантажую коментарі…</string>
+    <string name="comments_empty">Коментарів немає</string>
+    <string name="comments_failed">Не вдалося завантажити коментарі</string>
+    <string name="chat_loading">Підключаюсь до чату…</string>
+    <string name="chat_empty">Повідомлень ще немає</string>
+    <string name="chat_replay_empty">На цьому моменті відео повідомлень немає</string>
+    <string name="chat_failed">Чат недоступний</string>
+    <string name="pinned">Закріплено</string>
+    <string name="comments_setting">Коментарі YouTube</string>
+    <string name="comments_setting_hint">Читати коментарі під відео YouTube (кнопка в плеєрі)</string>
+    <string name="chat_setting">Чат трансляцій</string>
+    <string name="chat_setting_hint">Чат трансляцій YouTube та їх записів, Twitch наживо</string>
+    <string name="show_social">Коментарі та чат</string>
 </resources>

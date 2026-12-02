@@ -78,6 +78,10 @@ object Prefs {
     val clockOpacity = Number("clockOpacity", 70)
     val seekSeconds = Number("seekSeconds", 10)
 
+    // Read-only comments (YouTube) and chat (YouTube live and recorded, Twitch live)
+    val comments = Flag("comments", false)
+    val chat = Flag("chat", false)
+
     // Optional buttons in the player
     val buttonBackground = Flag("buttonBackground", false)
     val buttonPip = Flag("buttonPip", true)
@@ -85,6 +89,7 @@ object Prefs {
 
     private val flags = listOf(
         background, pip, loop, clock, gestures, swapGestures, holdSpeed, buttonBackground, buttonPip, buttonLoop,
+        comments, chat,
     )
 
     var debugLog by mutableStateOf(false)

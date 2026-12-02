@@ -51,7 +51,35 @@ object Streams {
         val thumbnail: String? = null,
         val uploader: String? = null,
         val headers: List<String> = emptyList(),
+        /** "Youtube", "Twitch", … (yt-dlp's extractor key); null for plain media addresses. */
+        val site: String? = null,
+        /** "is_live", "was_live", "not_live", … */
+        val liveStatus: String? = null,
+        /** The page has a chat that yt-dlp can follow (live or recorded). */
+        val hasChat: Boolean = false,
+        val commentCount: Long = -1,
     )
+
+    /** Runs yt-dlp once in its own process and returns what it printed (used for comments). */
+    internal suspend fun runYtDlp(context: Context, arguments: List<String>): String = withContext(Dispatchers.IO) {
+        init(context)
+        runUnpacked(context, arguments)
+    }
+
+    /** Starts a long-running yt-dlp process (used to follow a live or recorded chat). */
+    internal suspend fun startYtDlp(context: Context, arguments: List<String>): Process = withContext(Dispatchers.IO) {
+        init(context)
+        val native = File(context.applicationInfo.nativeLibraryDir)
+        val command = mutableListOf(File(native, "libpython.so").absolutePath, unpackedSource(context).absolutePath)
+        command += arguments
+        command += listOf("--js-runtimes", "quickjs:${File(native, "libqjs.so").absolutePath}")
+        val builder = ProcessBuilder(command).redirectErrorStream(true)
+        pythonEnvironment(context, builder)
+        builder.start().also { process ->
+            // Read the output so the process never blocks on a full pipe.
+            Thread { runCatching { process.inputStream.bufferedReader().forEachLine { } } }.apply { isDaemon = true; start() }
+        }
+    }
 
     /** The headers yt-dlp used, as "Name: value" lines, cookies included. */
     private fun requestHeaders(format: JSONObject, top: JSONObject): List<String> {
@@ -533,6 +561,10 @@ object Streams {
         return Resolved(
             joinStreams(urls),
             headers = requestHeaders(format, json),
+            site = json.optString("extractor_key").takeIf { it.isNotEmpty() },
+            liveStatus = json.optString("live_status").takeIf { it.isNotEmpty() },
+            hasChat = json.optJSONObject("subtitles")?.has("live_chat") == true,
+            commentCount = json.optLong("comment_count", -1),
             thumbnail = json.optString("thumbnail").takeIf { it.startsWith("http") },
             uploader = json.optString("uploader").takeIf { it.isNotEmpty() },
             title = json.optString("title").takeIf { it.isNotEmpty() })

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The frosted comments / chat window (ui/GlassWindow.kt). -->
+    <style name="GlassWindow" parent="android:Theme.DeviceDefault.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowElevation">0dp</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+    </style>
+
+    <style name="GlassSlideSide">
+        <item name="android:windowEnterAnimation">@anim/glass_in_side</item>
+        <item name="android:windowExitAnimation">@anim/glass_out_side</item>
+    </style>
+
+    <style name="GlassSlideUp">
+        <item name="android:windowEnterAnimation">@anim/glass_in_up</item>
+        <item name="android:windowExitAnimation">@anim/glass_out_up</item>
+    </style>
+</resources>

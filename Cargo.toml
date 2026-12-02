@@ -4,6 +4,7 @@ version = "0.2.0"
 description = "TPlayer - audio and video player. Developed by Y. Pylypchuk"
 authors = ["Y. Pylypchuk"]
 edition = "2021"
+license = "GPL-3.0-or-later"
 
 [[bin]]
 name = "TPlayer"

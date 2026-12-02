@@ -407,6 +407,9 @@ fun PlayerSettingRows(isTv: Boolean, pipSupported: Boolean) {
         ButtonSwitch(R.string.pip, Prefs.buttonPip)
     }
 
+    Switch(R.string.comments_setting, Prefs.comments, R.string.comments_setting_hint)
+    Switch(R.string.chat_setting, Prefs.chat, R.string.chat_setting_hint)
+
     Switch(R.string.clock, Prefs.clock, R.string.clock_hint)
     if (Prefs.clock.value) {
         ListRow(

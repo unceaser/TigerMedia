@@ -32,6 +32,9 @@ class MainActivity : AppCompatActivity() {
     private var screen by mutableStateOf(Screen.Home)
     private var urlDialog by mutableStateOf(false)
 
+    /** The playing media came from another app ("Open with", a shared link) rather than from TPlayer's own screens. */
+    private var openedFromOutside = false
+
     private val isTv: Boolean by lazy {
         (getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
     }
@@ -41,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) openedFromOutside = false
         if (uris.isNotEmpty()) Player.play(uris.map { MediaLibrary.fromUri(this, it) })
     }
 
@@ -51,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         savedInstanceState?.getString("screen")?.let { name ->
             Screen.entries.firstOrNull { it.name == name }?.let { screen = it }
         }
+        openedFromOutside = savedInstanceState?.getBoolean("outside") ?: false
 
         setContent {
             TPlayerTheme {
@@ -63,6 +68,7 @@ class MainActivity : AppCompatActivity() {
                         onSettings = { screen = Screen.Settings },
                     )
                     Screen.Library -> LibraryScreen(isTv, onBack = { screen = Screen.Home }) { items, index ->
+                        openedFromOutside = false
                         Player.play(items, index)
                     }
                     Screen.Settings -> SettingsScreen(
@@ -80,6 +86,7 @@ class MainActivity : AppCompatActivity() {
                     UrlDialog(
                         onOpen = { url ->
                             urlDialog = false
+                            openedFromOutside = false
                             Player.play(listOf(MediaLibrary.fromUrl(url)))
                         },
                         onDismiss = { urlDialog = false },
@@ -87,7 +94,14 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 if (Player.active) {
-                    PlayerScreen(isTv, pipSupported, onPip = ::enterPip) { Player.stop() }
+                    PlayerScreen(isTv, pipSupported, onPip = ::enterPip) {
+                        Player.stop()
+                        // Opened from another app: Back returns there, not to TPlayer's home screen.
+                        if (openedFromOutside) {
+                            openedFromOutside = false
+                            moveTaskToBack(true)
+                        }
+                    }
                 } else {
                     BackHandler(enabled = screen != Screen.Home && screen != Screen.SignIn) {
                         screen = if (screen == Screen.Settings || screen == Screen.Library) Screen.Home else Screen.Settings
@@ -139,6 +153,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("screen", (if (screen == Screen.SignIn) Screen.Settings else screen).name)
+        outState.putBoolean("outside", openedFromOutside)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -150,11 +165,13 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(intent: Intent?) {
         when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
+                openedFromOutside = true
                 Player.play(listOf(MediaLibrary.fromUri(this, uri)))
             }
             Intent.ACTION_SEND -> {
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
                 Regex("https?://\\S+").find(text)?.value?.let { url ->
+                    openedFromOutside = true
                     Player.play(listOf(MediaLibrary.fromUrl(url)))
                 }
             }

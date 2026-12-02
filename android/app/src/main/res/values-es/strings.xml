@@ -86,4 +86,19 @@
     <string name="brightness">Brillo</string>
     <string name="player_settings">Ajustes del reproductor</string>
     <string name="notification_channel">Reproducción</string>
+    <string name="comments">Comentarios</string>
+    <string name="chat">Chat</string>
+    <string name="comments_loading">Cargando comentarios…</string>
+    <string name="comments_empty">No hay comentarios</string>
+    <string name="comments_failed">No se han podido cargar los comentarios</string>
+    <string name="chat_loading">Conectando al chat…</string>
+    <string name="chat_empty">Aún no hay mensajes</string>
+    <string name="chat_replay_empty">No hay mensajes en este punto del vídeo</string>
+    <string name="chat_failed">El chat no está disponible</string>
+    <string name="pinned">Fijado</string>
+    <string name="comments_setting">Comentarios de YouTube</string>
+    <string name="comments_setting_hint">Leer los comentarios de los vídeos de YouTube (botón en el reproductor)</string>
+    <string name="chat_setting">Chat de directos</string>
+    <string name="chat_setting_hint">Chat de directos de YouTube y sus grabaciones, Twitch en directo</string>
+    <string name="show_social">Comentarios y chat</string>
 </resources>

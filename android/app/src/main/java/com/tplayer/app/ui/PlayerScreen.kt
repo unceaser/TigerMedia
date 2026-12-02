@@ -16,6 +16,12 @@ import android.view.SurfaceView
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.tplayer.app.Social
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -108,6 +114,8 @@ object PlayerUi {
     var dialogOpen by mutableStateOf(false)
     var locked by mutableStateOf(false)
     var inPip by mutableStateOf(false)
+    /** The comments / chat panel is open (remembered between videos). */
+    var socialOpen by mutableStateOf(false)
     var activity by mutableIntStateOf(0)
         private set
 
@@ -206,6 +214,7 @@ fun PlayerScreen(isTv: Boolean, pipSupported: Boolean, onPip: () -> Unit, onClos
     BackHandler {
         when {
             PlayerUi.locked -> unlockHint++
+            PlayerUi.socialOpen && Social.available -> PlayerUi.socialOpen = false
             PlayerUi.controls && !isTv -> PlayerUi.controls = false
             else -> onClose()
         }
@@ -254,7 +263,26 @@ fun PlayerScreen(isTv: Boolean, pipSupported: Boolean, onPip: () -> Unit, onClos
     }
 
     TPlayerTheme(forceDark = true) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+      BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        // Comments / chat panel: beside the picture in landscape, below it in portrait.
+        val landscape = maxWidth > maxHeight
+        val panelOpen = PlayerUi.socialOpen && Social.available && !PlayerUi.inPip
+        val panelWidth = minOf(maxWidth * 0.4f, 420.dp)
+        val panelHeight = maxHeight * 0.56f
+        // Frosted glass floats over the picture in landscape; the plain panel pushes it aside.
+        val glass = remember(isTv) { glassSupported(isTv) }
+        LaunchedEffect(panelOpen, landscape) {
+            Player.reserveForPanel(
+                right = if (panelOpen && landscape && !glass) (panelWidth / maxWidth).toDouble() else 0.0,
+                bottom = if (panelOpen && !landscape) (panelHeight / maxHeight).toDouble() else 0.0,
+            )
+        }
+        val controlsArea = when {
+            !panelOpen -> Modifier.fillMaxSize()
+            landscape -> Modifier.fillMaxSize().padding(end = if (glass) panelWidth + 12.dp else panelWidth)
+            else -> Modifier.fillMaxSize().padding(bottom = panelHeight)
+        }
+        Box(Modifier.fillMaxSize()) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { context ->
@@ -312,7 +340,7 @@ fun PlayerScreen(isTv: Boolean, pipSupported: Boolean, onPip: () -> Unit, onClos
                 gesture.kind?.let { GestureIndicator(it, gesture.level, Modifier.align(Alignment.TopCenter).padding(top = 132.dp)) }
                 SeekFeedback(gesture)
 
-                AnimatedVisibility(controlsVisible, enter = fadeIn(tween(150)), exit = fadeOut(tween(120))) {
+                AnimatedVisibility(controlsVisible, modifier = controlsArea, enter = fadeIn(tween(150)), exit = fadeOut(tween(120))) {
                     Controls(isTv, pipSupported, activity, onClose, onPip) { menu = it }
                 }
 
@@ -331,6 +359,42 @@ fun PlayerScreen(isTv: Boolean, pipSupported: Boolean, onPip: () -> Unit, onClos
                 }
             }
         }
+
+        // The panel slides in from the side (landscape) or from below (portrait).
+        if (glass) {
+            if (panelOpen && !PlayerUi.locked) {
+                val margin = 12.dp
+                GlassWindow(
+                    landscape = landscape,
+                    width = if (landscape) panelWidth else maxWidth - margin * 2,
+                    height = if (landscape) maxHeight - margin * 2 else panelHeight - margin,
+                    margin = margin,
+                ) { blurred ->
+                    SocialPanel(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = RoundedCornerShape(GlassRadius),
+                        glass = true,
+                        blurred = blurred,
+                        onClose = { PlayerUi.socialOpen = false },
+                    )
+                }
+            }
+        } else AnimatedVisibility(
+            panelOpen && !PlayerUi.locked,
+            modifier = Modifier.align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter),
+            enter = if (landscape) slideInHorizontally(tween(220)) { it } + fadeIn(tween(220))
+            else slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
+            exit = if (landscape) slideOutHorizontally(tween(180)) { it } + fadeOut(tween(180))
+            else slideOutVertically(tween(180)) { it } + fadeOut(tween(180)),
+        ) {
+            SocialPanel(
+                modifier = if (landscape) Modifier.width(panelWidth).fillMaxHeight().padding(vertical = 8.dp).padding(end = 8.dp)
+                else Modifier.fillMaxWidth().height(panelHeight),
+                shape = if (landscape) RoundedCornerShape(20.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                onClose = { PlayerUi.socialOpen = false },
+            )
+        }
+      }
 
         when (menu) {
             "subtitles" -> {
@@ -831,6 +895,11 @@ private fun Controls(
                             "${trim(Player.speed)}×", fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                             color = if (Player.speed != 1.0) on else Color.White,
                         )
+                    }
+                    if (Social.available) {
+                        IconBtn(R.drawable.ic_comments, stringResource(R.string.show_social), act {
+                            PlayerUi.socialOpen = !PlayerUi.socialOpen
+                        }, tint = if (PlayerUi.socialOpen) on else Color.White)
                     }
                     IconBtn(R.drawable.ic_playlist, stringResource(R.string.playlist), { openMenu("playlist") }, tint = Color.White)
                     IconBtn(R.drawable.ic_settings, stringResource(R.string.player_settings), { openMenu("settings") }, tint = Color.White)

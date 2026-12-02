@@ -374,6 +374,16 @@ object Player : MPVLib.EventObserver {
         if (active && surfaceAttached) refreshVideo()
     }
 
+    /**
+     * Keeps the picture clear of the comments/chat panel: the video is fitted into the part
+     * of the screen the panel leaves free (right side in landscape, top part in portrait).
+     */
+    fun reserveForPanel(right: Double, bottom: Double) {
+        val m = mpv ?: return
+        m.setPropertyDouble("video-margin-ratio-right", right)
+        m.setPropertyDouble("video-margin-ratio-bottom", bottom)
+    }
+
     /** Lifts subtitles above the control panel while it is visible. */
     fun raiseSubtitles(raised: Boolean) {
         mpv?.setPropertyInt("sub-pos", if (raised) 80 else 100)
@@ -430,6 +440,7 @@ object Player : MPVLib.EventObserver {
         wantPlaying = true
         Diag.log(app, "player: open requested (${if (item.isStream) "link" else "file"})")
         resolveJob?.cancel()
+        Social.stop()
         title = item.title
         artist = ""
         artwork = null
@@ -459,6 +470,7 @@ object Player : MPVLib.EventObserver {
                 resolved.uploader?.let { artist = it }
                 loadArtwork(item, resolved.thumbnail)
                 loadFile(resolved.url, resolved.headers)
+                Social.start(app, item.source, resolved)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -619,6 +631,7 @@ object Player : MPVLib.EventObserver {
 
     fun stop() {
         resolveJob?.cancel()
+        Social.stop()
         pendingLoad = null
         backgrounded = false
         recovering = false

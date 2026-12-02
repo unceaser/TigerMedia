@@ -86,4 +86,19 @@
     <string name="brightness">Luminosità</string>
     <string name="player_settings">Impostazioni del lettore</string>
     <string name="notification_channel">Riproduzione</string>
+    <string name="comments">Commenti</string>
+    <string name="chat">Chat</string>
+    <string name="comments_loading">Caricamento dei commenti…</string>
+    <string name="comments_empty">Nessun commento</string>
+    <string name="comments_failed">Impossibile caricare i commenti</string>
+    <string name="chat_loading">Connessione alla chat…</string>
+    <string name="chat_empty">Ancora nessun messaggio</string>
+    <string name="chat_replay_empty">Nessun messaggio in questo punto del video</string>
+    <string name="chat_failed">La chat non è disponibile</string>
+    <string name="pinned">Fissato</string>
+    <string name="comments_setting">Commenti di YouTube</string>
+    <string name="comments_setting_hint">Leggi i commenti sotto i video di YouTube (pulsante nel lettore)</string>
+    <string name="chat_setting">Chat delle dirette</string>
+    <string name="chat_setting_hint">Chat delle dirette YouTube e delle loro registrazioni, Twitch in diretta</string>
+    <string name="show_social">Commenti e chat</string>
 </resources>

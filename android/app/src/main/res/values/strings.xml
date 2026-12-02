@@ -89,4 +89,19 @@
     <string name="brightness">Brightness</string>
     <string name="player_settings">Player settings</string>
     <string name="notification_channel">Playback</string>
+    <string name="comments">Comments</string>
+    <string name="chat">Chat</string>
+    <string name="comments_loading">Loading comments…</string>
+    <string name="comments_empty">No comments</string>
+    <string name="comments_failed">Comments could not be loaded</string>
+    <string name="chat_loading">Connecting to the chat…</string>
+    <string name="chat_empty">No messages yet</string>
+    <string name="chat_replay_empty">No messages at this point of the video</string>
+    <string name="chat_failed">The chat is not available</string>
+    <string name="pinned">Pinned</string>
+    <string name="comments_setting">YouTube comments</string>
+    <string name="comments_setting_hint">Read comments under YouTube videos (button in the player)</string>
+    <string name="chat_setting">Stream chat</string>
+    <string name="chat_setting_hint">Chat of YouTube streams and their recordings, Twitch live</string>
+    <string name="show_social">Comments and chat</string>
 </resources>

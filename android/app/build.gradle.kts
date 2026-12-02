@@ -12,8 +12,8 @@ android {
         applicationId = "com.tplayer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.4.1"
+        versionCode = 13
+        versionName = "0.4.4"
     }
 
     // One APK per CPU architecture keeps downloads small; "universal" runs everywhere.
