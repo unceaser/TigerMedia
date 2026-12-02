@@ -7,6 +7,8 @@
 **A fast, good-looking player for your music, videos and streams.**<br>
 Windows · Android · Android TV
 
+A modern audio and video player for Windows and Android, written in Rust and Kotlin. Developed by Y. Pylypchuk.
+
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-2BBF5B?logo=windows&logoColor=white)](../../releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2BBF5B?logo=android&logoColor=white)](../../releases/latest)
 [![Android TV](https://img.shields.io/badge/Android%20TV-supported-2BBF5B?logo=androidtv&logoColor=white)](../../releases/latest)
